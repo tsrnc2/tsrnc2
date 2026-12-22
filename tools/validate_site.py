@@ -35,9 +35,19 @@ BASIC_PAGES = {
     "basic/experience.html": ("experience.html", f"{BASE_URL}/experience.html"),
     "basic/checkout.html": ("checkout.html", f"{BASE_URL}/checkout.html"),
 }
+# App-store privacy policies. They have no Basic HTML mirror.
+PRIVACY_PAGES = {
+    "kludge-wagon-privacy.html": f"{BASE_URL}/kludge-wagon-privacy.html",
+    "contract-floor-privacy.html": f"{BASE_URL}/contract-floor-privacy.html",
+    "pity-please-privacy.html": f"{BASE_URL}/pity-please-privacy.html",
+}
+# The sitemap must list these. Other privacy pages may be listed too; nothing else may.
+SITEMAP_REQUIRED = {*PRIMARY_PAGES.values(), PRIVACY_PAGES["kludge-wagon-privacy.html"]}
+SITEMAP_ALLOWED = SITEMAP_REQUIRED | set(PRIVACY_PAGES.values())
 REQUIRED_FILES = {
     *PRIMARY_PAGES,
     *BASIC_PAGES,
+    *PRIVACY_PAGES,
     "404.html",
     "styles.css",
     "app.js",
@@ -199,7 +209,7 @@ def main() -> int:
     for relative in sorted(REQUIRED_FILES):
         check((ROOT / relative).is_file(), f"missing required file: {relative}")
 
-    html_paths = sorted((*PRIMARY_PAGES.keys(), *BASIC_PAGES.keys(), "404.html"))
+    html_paths = sorted((*PRIMARY_PAGES.keys(), *BASIC_PAGES.keys(), *PRIVACY_PAGES.keys(), "404.html"))
     parsed_docs: dict[str, SiteHTMLParser] = {}
     for relative in html_paths:
         if (ROOT / relative).is_file():
@@ -243,6 +253,13 @@ def main() -> int:
             any(urlsplit(href).path == basic_target for href in parser.hrefs),
             f"{relative}: missing Basic HTML link to {basic_target}",
         )
+
+    for relative, expected_canonical in PRIVACY_PAGES.items():
+        parser = parsed_docs.get(relative)
+        if parser is None:
+            continue
+        check(link_href(parser, "canonical") == expected_canonical, f"{relative}: wrong canonical URL")
+        check(link_href(parser, "stylesheet") == "styles.css", f"{relative}: missing main stylesheet")
 
     for relative, (graphics_name, expected_canonical) in BASIC_PAGES.items():
         parser = parsed_docs.get(relative)
@@ -349,8 +366,10 @@ def main() -> int:
         tree = ET.parse(ROOT / "sitemap.xml")
         namespace = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
         urls = {node.text for node in tree.findall(".//sm:loc", namespace)}
-        expected_urls = set(PRIMARY_PAGES.values())
-        check(urls == expected_urls, f"sitemap.xml: expected {sorted(expected_urls)}, got {sorted(urls)}")
+        missing = SITEMAP_REQUIRED - urls
+        unexpected = urls - SITEMAP_ALLOWED
+        check(not missing, f"sitemap.xml: missing {sorted(missing)}")
+        check(not unexpected, f"sitemap.xml: unexpected {sorted(map(str, unexpected))}")
     except (OSError, ET.ParseError) as exc:
         errors.append(f"sitemap.xml: invalid XML: {exc}")
 
