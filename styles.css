@@ -54,3 +54,11 @@ footer{align-items:center}.foot-links a{color:var(--text)}
 .kwh-banner{display:grid;grid-template-columns:1.2fr .8fr;gap:22px;align-items:center;margin-top:18px}
 .kwh-banner img{border-radius:14px;border:1px solid var(--line);width:100%;height:auto}
 @media(max-width:800px){.hero-wide,.kwh-banner{grid-template-columns:1fr}.shorts-grid{grid-template-columns:repeat(2,1fr)}}
+
+/* Kludge Wagon game page */
+.split{display:grid;grid-template-columns:1fr 1.1fr;gap:32px;align-items:center;margin:22px 0 40px}
+.shot{margin:0}.shot img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line);background:#0a1018}
+.shot figcaption{color:var(--muted);font-size:.85rem;margin-top:8px}
+.hero>*,.split>*{min-width:0}
+@media(max-width:800px){.split{grid-template-columns:1fr;gap:18px}}
+@media(min-width:801px){.nav{gap:0}.nav a{padding:9px 7px;font-size:.93rem}}

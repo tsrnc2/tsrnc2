@@ -25,9 +25,13 @@
   let selected = "single";
   const saleOn = () => Boolean(window.COURSE_SALE && window.COURSE_SALE.isActive());
 
+  // The course has two links, because a Stripe link charges one fixed price.
+  const linkKey = (key) => key === "course" ? (saleOn() ? "courseSale" : "course") : key;
+
   // URL validation is a safety boundary, not verification of a Stripe product or price.
   // The payment provider remains authoritative for amount, currency, tax, and payment status.
-  function paymentURL(key) {
+  function paymentURL(product) {
+    const key = linkKey(product);
     const links = window.CHECKOUT_LINKS;
     if (!links || !owns(links, key) || typeof links[key] !== "string") return null;
     const raw = links[key].trim();

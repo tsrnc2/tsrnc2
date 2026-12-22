@@ -14,6 +14,7 @@ Static consulting, lessons, and Kludge Wagon Haywire companion site for Jacob W.
 ## Pages
 
 - `index.html` — lessons home + Kludge Wagon Haywire overview
+- `kludge-wagon.html` — the game, its Driving Practice companion app, and the Workbench teaching tool
 - `watch.html` — YouTube episodes, trailer, and Shorts embeds (YT landing for inbound traffic)
 - `cast.html` — character / vehicle reference sheets (homage-only)
 - `cheatsheets.html` — printable C/C++ mistake PDF downloads

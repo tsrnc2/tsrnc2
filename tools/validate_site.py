@@ -19,6 +19,7 @@ SALE_END = datetime.fromisoformat("2027-01-01T00:00:00-08:00").astimezone(timezo
 
 PRIMARY_PAGES = {
     "index.html": f"{BASE_URL}/",
+    "kludge-wagon.html": f"{BASE_URL}/kludge-wagon.html",
     "watch.html": f"{BASE_URL}/watch.html",
     "cast.html": f"{BASE_URL}/cast.html",
     "cheatsheets.html": f"{BASE_URL}/cheatsheets.html",
@@ -28,6 +29,7 @@ PRIMARY_PAGES = {
 }
 BASIC_PAGES = {
     "basic/index.html": ("index.html", f"{BASE_URL}/"),
+    "basic/kludge-wagon.html": ("kludge-wagon.html", f"{BASE_URL}/kludge-wagon.html"),
     "basic/watch.html": ("watch.html", f"{BASE_URL}/watch.html"),
     "basic/cast.html": ("cast.html", f"{BASE_URL}/cast.html"),
     "basic/cheatsheets.html": ("cheatsheets.html", f"{BASE_URL}/cheatsheets.html"),
@@ -342,12 +344,18 @@ def main() -> int:
     check("window.location.assign" in checkout_js, "checkout.js: user-initiated checkout navigation missing")
 
     config_text = (ROOT / "checkout-config.js").read_text(encoding="utf-8")
-    entries = dict(re.findall(r"\b(single|course)\s*:\s*\"([^\"]*)\"", config_text))
-    for key in ("single", "course"):
+    entries = dict(re.findall(r"\b(single|courseSale|course)\s*:\s*\"([^\"]*)\"", config_text))
+    for key in ("single", "courseSale", "course"):
         check(key in entries, f"checkout-config.js: missing {key!r} entry")
         if key in entries:
             check(valid_stripe_link(entries[key]), f"checkout-config.js: invalid {key} Stripe URL")
-    if any(entries.get(key) for key in ("single", "course")):
+    check(
+        'saleOn() ? "courseSale" : "course"' in checkout_js,
+        "checkout.js: course link must follow the sale state",
+    )
+    filled = [value for value in entries.values() if value]
+    check(len(filled) == len(set(filled)), "checkout-config.js: the same Stripe link is used for two prices")
+    if filled:
         warnings.append(
             "Stripe links are configured; provider-side product, amount, currency, sale expiry, "
             "and payment status still require independent verification."
