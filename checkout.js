@@ -76,8 +76,8 @@
     const savings = document.getElementById("productSavings");
     savings.hidden = selected !== "course";
     savings.textContent = courseSale
-      ? "New Year sale: 60% off until Jan 1, 2027. Save $1,000 compared with 14 individual lessons."
-      : "Save $400 compared with 14 individual lessons.";
+      ? "New Year sale through Dec 31, 2026: 60% off the regular $1,000 price. That is $1,000 less than 14 individual lessons."
+      : "$400 less than 14 individual lessons.";
     const email = document.getElementById("bookingEmail");
     email.textContent = product.emailLabel;
     email.href = "mailto:Jacob.w.wood.cs@gmail.com?subject=" + encodeURIComponent(product.title + (courseSale ? " (New Year sale $400)" : "") + " inquiry");
