@@ -317,7 +317,7 @@ def main() -> int:
     }.items():
         check("$100" in text, f"{label}: missing $100 single-lesson price")
         check("$1,000" in text, f"{label}: missing $1,000 regular course price")
-        check("$400" in text, f"{label}: missing $400 sale course price")
+        check("$400" in text, f"{label}: missing $400 course saving against 14 lessons")
 
     check("2027-01-01T00:00:00-08:00" in sale_text, "sale.js: wrong or missing sale end time")
     check('salePrice: "400"' in sale_text, "sale.js: wrong sale price")
@@ -333,12 +333,12 @@ def main() -> int:
         "styles.css: missing conservative no-JavaScript sale fallback",
     )
     if datetime.now(timezone.utc) >= SALE_END:
-        check(
-            "New Year sale" not in index_text
-            and "New Year sale" not in checkout_text
-            and "New Year sale" not in basic_checkout_text,
-            "expired New Year sale copy remains in published pages",
-        )
+        for page in sorted([*ROOT.glob("*.html"), *(ROOT / "basic").glob("*.html")]):
+            page_text = page.read_text(encoding="utf-8")
+            check(
+                not re.search(r"New Year sale|60% off|sale \$400|data-sale-on|\"price\":\"400\"", page_text),
+                f"{page.relative_to(ROOT)}: expired New Year sale copy remains",
+            )
     check("window.COURSE_SALE" in checkout_js, "checkout.js: sale state is not consumed")
     check("buy.stripe.com" in checkout_js, "checkout.js: Stripe hostname boundary missing")
     check("window.location.assign" in checkout_js, "checkout.js: user-initiated checkout navigation missing")

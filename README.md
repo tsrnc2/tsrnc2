@@ -27,7 +27,7 @@ Each page has a text-only counterpart under `basic/`.
 ## Pricing
 
 - Single 60-minute lesson: **$100**
-- 14-session course: **$1,000** regular; New Year sale **$400** through Dec 31, 2026 (ends 2027-01-01 00:00 Pacific)
+- 14-session course: **$1,000** ($400 less than 14 individual lessons). The $400 New Year sale ended 2027-01-01 00:00 Pacific
 
 ## Validation
 
