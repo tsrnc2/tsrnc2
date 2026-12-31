@@ -33,7 +33,12 @@ Each page has a text-only counterpart under `basic/`.
 
 ```sh
 python tools/validate_site.py
+python -B tools/test_validate_site.py
 ```
+
+For the offline browser suite, install Python Playwright and its Chromium browser or point `CHROME` to a local Chromium executable. Run `python -B tools/test_checkout_browser.py`. The suite serves local files in memory, blocks external requests and never opens a payment or email destination.
+
+This revision always displays the regular course price, even on a device with an incorrect clock. Keep it off production until January 1, 2027 at 00:00 Pacific (08:00 UTC). Run `python tools/validate_site.py --publication` before publication. The normal draft check warns before the cutoff. The publication check and production-branch push check fail before the cutoff.
 
 GitHub Actions runs the same validator on pushes and pull requests for this branch. The workflow also contains a protected Render deploy-hook fallback that stays inert while `RENDER_DEPLOY_HOOK_URL` is absent.
 

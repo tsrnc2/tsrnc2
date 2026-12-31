@@ -3,14 +3,12 @@
   const products = Object.freeze({
     single: Object.freeze({
       title: "Single C/C++ Lesson",
-      price: "100",
       subtitle: "1 × 60-minute one-on-one lesson · USD",
       description: "One private C/C++ lesson tailored to your current level, code, compiler/toolchain, and goals.",
       emailLabel: "Email about this lesson"
     }),
     course: Object.freeze({
       title: "14-Lesson C/C++ Course",
-      price: "1,000",
       subtitle: "14 × 90-minute one-on-one sessions + capstone defense · USD",
       description: "Safe Native Tooling for LLM Agents in Modern C++: fourteen 90-minute private sessions building the agent-toolbox C++20 service, plus a capstone defense.",
       emailLabel: "Email about the course"
@@ -19,19 +17,16 @@
   const button = document.getElementById("checkoutButton");
   const status = document.getElementById("checkoutStatus");
   const radios = [...document.querySelectorAll('input[name="product"]')];
-  if (!button || !status || radios.length !== 2) return;
+  const picker = document.getElementById("planPicker");
+  const fallback = document.getElementById("emailOrder");
+  if (!picker || !fallback || !button || !status || radios.length !== 2) return;
 
   const owns = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
   let selected = "single";
-  const saleOn = () => Boolean(window.COURSE_SALE && window.COURSE_SALE.isActive());
-
-  // The course has two links, because a Stripe link charges one fixed price.
-  const linkKey = (key) => key === "course" ? (saleOn() ? "courseSale" : "course") : key;
 
   // URL validation is a safety boundary, not verification of a Stripe product or price.
   // The payment provider remains authoritative for amount, currency, tax, and payment status.
-  function paymentURL(product) {
-    const key = linkKey(product);
+  function paymentURL(key) {
     const links = window.CHECKOUT_LINKS;
     if (!links || !owns(links, key) || typeof links[key] !== "string") return null;
     const raw = links[key].trim();
@@ -67,20 +62,18 @@
     selected = owns(products, key) ? key : "single";
     const product = products[selected];
     document.getElementById("productTitle").textContent = product.title;
-    const courseSale = selected === "course" && saleOn();
-    document.getElementById("productPrice").textContent = courseSale ? window.COURSE_SALE.salePrice : product.price;
-    const was = document.getElementById("productWas");
-    if (was) was.hidden = !courseSale;
+    document.getElementById("productPrice").textContent =
+      document.getElementById(selected + "Amount").textContent;
     document.getElementById("productSubtitle").textContent = product.subtitle;
     document.getElementById("productDescription").textContent = product.description;
-    const savings = document.getElementById("productSavings");
-    savings.hidden = selected !== "course";
-    savings.textContent = courseSale
-      ? "New Year sale through Dec 31, 2026: 60% off the regular $1,000 price. That is $1,000 less than 14 individual lessons."
-      : "$400 less than 14 individual lessons.";
+    document.getElementById("productSavings").hidden = selected !== "course";
     const email = document.getElementById("bookingEmail");
     email.textContent = product.emailLabel;
-    email.href = "mailto:Jacob.w.wood.cs@gmail.com?subject=" + encodeURIComponent(product.title + (courseSale ? " (New Year sale $400)" : "") + " inquiry");
+    email.href = document.getElementById(selected + "Inquiry").href;
+    // Basic HTML is script-free. Target the chosen plan and its explicit return link.
+    document.querySelectorAll("[data-plan-switch]").forEach((link) => {
+      link.href = "basic/checkout.html#" + selected;
+    });
     radios.forEach((radio) => { radio.checked = radio.value === selected; });
     refreshCheckoutState();
     if (updateURL) {
@@ -104,7 +97,9 @@
     if (radio.checked) selectProduct(radio.value, true);
   }));
   window.addEventListener("popstate", selectFromURL);
-  document.addEventListener("salechange", () => selectProduct(selected));
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) selectFromURL();
+  });
   button.addEventListener("click", () => {
     const url = paymentURL(selected);
     if (!url) {
@@ -114,5 +109,8 @@
     // User-initiated navigation only. Never mark a purchase as paid in this page.
     window.location.assign(url.href);
   });
+  // Keep the static email choices available until the entire picker is ready.
   selectFromURL();
+  picker.hidden = false;
+  fallback.hidden = true;
 })();

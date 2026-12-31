@@ -13,12 +13,12 @@
 Run locally before publication:
 
 ```sh
-python tools/validate_site.py
+python tools/validate_site.py --publication
 ```
 
-The validator checks required files, all graphics and Basic HTML pages, internal links and fragments, canonical URLs, sale/regular pricing, sale expiration, no-JavaScript price safety, Stripe URL boundaries, local-card-field prohibition, manifest JSON, sitemap XML, and robots metadata.
+The post-sale publication check fails before January 1, 2027 at 00:00 Pacific (08:00 UTC). The validator checks required files, all graphics and Basic HTML pages, internal links and fragments, canonical URLs, regular pricing, package savings, structured offers, expired sale copy, no-JavaScript price safety, Stripe URL boundaries, local-card-field prohibition, manifest JSON, sitemap XML, and robots metadata.
 
-GitHub Actions runs the same gate from `.github/workflows/consulting-site.yml` on pushes and pull requests targeting `cpp-consulting-site`. The first workflow run passed on October 13, 2026.
+GitHub Actions runs the publication gate on pushes to `cpp-consulting-site`. Pull requests run the same content checks with a warning before the cutoff. The first workflow run passed on October 13, 2026.
 
 ## Current deployment boundary
 
